@@ -1,0 +1,100 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Config for orchestrated OpenCode agents, loaded per run through OPENCODE_CONFIG.
+  // Rendered by init.sh; never commit it. Permission rules: the last matching rule wins.
+  // Internal paths are relative to the agent's worktree, external paths are absolute.
+  // Check the merged result with: OPENCODE_CONFIG=<this file> opencode debug config --standalone
+  "warming": false,
+
+  // Cap models that advertise a very large window, so auto-compaction fires before contexts
+  // grow huge. Example (uncomment and name your model):
+  // "provider": { "opencode-go": { "models": { "<model>": { "limit": { "context": 160000, "output": 32000 } } } } },
+
+  "compaction": { "auto": true, "background": false },
+
+  // Titles and compaction summaries on a free model, so they cost no paid allowance.
+  // Uncomment once preflight shows a working free model:
+  // "agents": { "title": { "model": "<free model>" }, "compaction": { "model": "<free model>" } },
+
+  "permissions": [
+    // ---- outside the worktree: deny by default ----
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "{{ROOT}}/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "{{WORKTREES}}/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "{{SKILL_DIR}}/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "{{TMP}}/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    // Add tool caches your build needs, e.g. "{{HOME}}/go/*", "{{HOME}}/.cache/*".
+
+    // ---- reading ----
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+
+    // ---- writing: own worktree plus the orchestration exchange folders ----
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "/*", "effect": "deny" },
+    { "action": "edit", "resource": "C:/*", "effect": "deny" },
+    { "action": "edit", "resource": "{{ORCH_DIR}}/progress/*", "effect": "allow" },
+    { "action": "edit", "resource": "{{ORCH_DIR}}/reviews/*", "effect": "allow" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+
+    // ---- tools a headless run cannot use ----
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "question", "resource": "*", "effect": "deny" },
+
+    // ---- shell: allow, then deny what belongs to the orchestrator or is destructive ----
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
+    { "action": "shell", "resource": "git -C * push*", "effect": "deny" },
+    { "action": "shell", "resource": "gh *", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout main*", "effect": "deny" },
+    { "action": "shell", "resource": "git switch main*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -D*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -d*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -m*", "effect": "deny" },
+    { "action": "shell", "resource": "git update-ref*", "effect": "deny" },
+    { "action": "shell", "resource": "git worktree*", "effect": "deny" },
+    { "action": "shell", "resource": "git remote*", "effect": "deny" },
+    { "action": "shell", "resource": "git config*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard origin*", "effect": "deny" },
+    { "action": "shell", "resource": "git merge*", "effect": "deny" },
+    { "action": "shell", "resource": "docker*", "effect": "deny" },
+    // Re-allow the one shared-service command agents may need, e.g.:
+    // { "action": "shell", "resource": "make db-up*", "effect": "allow" },
+    { "action": "shell", "resource": "cat *.env", "effect": "deny" },
+    { "action": "shell", "resource": "cat *.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "cp *.env *", "effect": "deny" },
+    { "action": "shell", "resource": "type *.env", "effect": "deny" },
+    { "action": "shell", "resource": "Get-Content *.env*", "effect": "deny" },
+    // runaway or destructive commands
+    { "action": "shell", "resource": "find /*", "effect": "deny" },
+    { "action": "shell", "resource": "find ~*", "effect": "deny" },
+    { "action": "shell", "resource": "find C:*", "effect": "deny" },
+    { "action": "shell", "resource": "find /c*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf ~*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf C:*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf ..*", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "killall*", "effect": "deny" },
+    { "action": "shell", "resource": "pkill*", "effect": "deny" },
+    { "action": "shell", "resource": "Remove-Item*", "effect": "deny" },
+    { "action": "shell", "resource": "Stop-Process*", "effect": "deny" },
+    { "action": "shell", "resource": "taskkill*", "effect": "deny" },
+    // agents may stop a server they started, by exact PID only (no tree kill)
+    { "action": "shell", "resource": "taskkill //F //PID *", "effect": "allow" },
+    { "action": "shell", "resource": "taskkill //F //PID * //T*", "effect": "deny" },
+    { "action": "shell", "resource": "shutdown*", "effect": "deny" },
+    { "action": "shell", "resource": "reg *", "effect": "deny" },
+    { "action": "shell", "resource": "setx*", "effect": "deny" },
+    { "action": "shell", "resource": "npm install -g*", "effect": "deny" },
+    { "action": "shell", "resource": "npm i -g*", "effect": "deny" }
+  ]
+}
