@@ -10,7 +10,7 @@ It was distilled from real multi-day rounds on a production codebase. Every rule
 - **Budget guards.** Measure one agent before scaling, read the OpenCode Go allowance before each paid launch, cap context growth, keep test output out of agent contexts.
 - **Hang handling.** Startup watchdog with one retry, a post-finish watchdog for runs that hang on leftover background jobs, optional max runtime, a status table that flags silent runs.
 - **Quality gates.** A reviewer that is not the implementer, a gate result that counts only when the reviewer or orchestrator ran it, the orchestrator reading every diff.
-- **Containment.** Agents work in their own git worktrees, commit locally only, and run under an OpenCode permission config that denies pushing, merging, worktree changes, `.env` reads and destructive commands.
+- **Containment.** Agents work in their own git worktrees, commit locally only, and run under an OpenCode permission config that denies pushing, merging, worktree changes, `.env` reads and destructive commands. The launcher also reports any change an agent's run left outside its worktree.
 - **State outside the context.** `STATE.md` and `FINDINGS.md` let a fresh session resume a round after `/clear`, a crash or a usage limit.
 
 ## Requirements

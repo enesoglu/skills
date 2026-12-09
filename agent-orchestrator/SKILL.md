@@ -47,6 +47,7 @@ If `reference/local.md` exists next to this file, read it before anything else: 
   - `HUNG?`: still running, log silent longer than `HUNG_IDLE`. Look at what the agent is waiting for (a background job, a browser, a server) before killing anything.
   - `BGJOB`: the last line is `waiting for N background job`. Legitimate while that job runs; a hang if the job itself is stuck.
   - `NOEXIT`: the launcher is gone without an `=== exit` line. Read the log tail and relaunch with `templates/resume.md` if work is unfinished.
+  - `OUTSIDE`: during the run something changed outside the agent's worktree (another worktree, the main checkout, the orchestration config, its brief); the `=== outside change` lines in the log list what. Find out who changed it (the agent, another agent that ran meanwhile, or you), restore it, and hold that agent's work until you know.
 - Run `bash $S/reap.sh` after killing a run and at every check-in; it removes orphaned headless browsers, disk-wide `find` runs and leftover dev servers.
 - Kill only process trees you launched, and only with the permission recorded in step 4 of the start.
 

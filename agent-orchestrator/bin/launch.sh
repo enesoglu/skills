@@ -26,15 +26,20 @@ case $label in *[!A-Za-z0-9._-]*|'') echo "label may contain only A-Z a-z 0-9 . 
 case $brief in *[\<\>\"\'\`\$]*) echo "brief path must not contain < > quotes \` or \$" >&2; exit 2 ;; esac
 [ -f "$brief" ] || { echo "brief not found: $brief" >&2; exit 2; }
 cd "$wt" || { echo "worktree not found: $wt" >&2; exit 2; }
+own=$(native "$(pwd)")
 orch_load
 
-log="$LOGS/$label.log"
+log="$LOGS/$label.log"; touch "$log"
 pidfile="$LOCKS/run-$label.pid"
-if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
-  echo "label $label is already running (pid $(cat "$pidfile"))" >&2; exit 3
+if [ -f "$pidfile" ] && kill -0 "$(cut -d' ' -f1 "$pidfile")" 2>/dev/null; then
+  echo "label $label is already running (pid $(cut -d' ' -f1 "$pidfile"))" >&2; exit 3
 fi
-echo $$ > "$pidfile"
-trap 'rm -f "$ORCH_LAUNCH_COPY" "$pidfile"' EXIT
+echo "$$ $own" > "$pidfile"
+snap="$LOCKS/outside-$label"
+trap 'rm -f "$ORCH_LAUNCH_COPY" "$pidfile" "$snap".before "$snap".after' EXIT
+# Detection, not prevention: shell commands can write anywhere the user can. Record what this
+# agent must leave alone and report any change when the run ends.
+outside_snapshot "$own" "$brief" > "$snap.before"
 
 export OPENCODE_CONFIG="$ORCH_DIR/opencode-agent.jsonc"
 for p in ${UNSET_ENV_PREFIXES:-}; do
@@ -45,6 +50,12 @@ for kv in ${AGENT_ENV:-}; do export "${kv?}"; done
 msg="Read the file $(native "$brief") and follow it exactly. Shared rules: $(native "$ORCH_DIR")/briefs/_common.md"
 sess() { opencode session list 2>/dev/null | tr -d '\r' | awk -F'\t' -v t="$label" '$2 == t { print $1 "\t" $3; exit }'; }
 stamp() { date -u +%FT%TZ; }
+finish() { # exit-code [note]
+  outside_snapshot "$own" "$brief" > "$snap.after"
+  outside_changes "$snap.before" "$snap.after" | head -20 | sed 's/^/=== outside change: /' >> "$log"
+  echo "=== exit $1 $(stamp)${2:+ $2}" >> "$log"
+  exit "$1"
+}
 
 for attempt in 1 2; do
   before=$(sess); sid=${before%%$'\t'*}
@@ -79,13 +90,11 @@ for attempt in 1 2; do
       fi
     done
     wait "$pid"; rc=$?
-    echo "=== exit $rc $(stamp)" >> "$log"
-    exit $rc
+    finish $rc
   fi
 
   echo "=== startup watchdog: no session activity after ${STARTUP_WATCH:-180}s, killing pid $pid (attempt $attempt)" >> "$log"
   kill_tree "$pid"
   wait "$pid" 2>/dev/null
 done
-echo "=== exit 99 $(stamp) (startup hung twice)" >> "$log"
-exit 99
+finish 99 "(startup hung twice)"

@@ -32,7 +32,8 @@ Each entry: what happened, why, and the guard that now prevents it. Read the mat
 ## Repository
 
 - **Agents worked on a stale base**: local `main` was many commits behind `origin/main`. Guard: preflight fetches and compares; worktrees start from `origin/main`.
-- **Agents wrote outside their worktree.** Guard: the permission config allows edits only in the worktree and the orchestration folders, and denies external directories by default.
+- **Agents wrote outside their worktree.** Guard: the permission config allows edits only in the worktree and the orchestration folders, and denies external directories by default. Shell commands still run with the user's rights, so the launcher also snapshots the other worktrees, the main checkout, the orchestration config and the brief before each run and logs `=== outside change` lines afterwards (`status.sh` flag `OUTSIDE`). It detects; it does not prevent, and it does not see files outside the repository.
+- **The Codex Windows sandbox does not contain OpenCode agents yet** (tried December 2026 with codex-cli 0.167 and OpenCode 2.3). `codex sandbox -P :workspace` blocks writes outside the workspace as promised, but the elevated mode runs as a separate sandbox account that cannot read the user's npm, OpenCode and Git installs, and in MXC mode OpenCode starts while its shell tool (Git Bash) fails to start. Real isolation on Windows still means WSL2, a container or a separate OS user.
 
 ## Network and providers
 
