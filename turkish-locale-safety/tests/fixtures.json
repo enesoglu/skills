@@ -1,0 +1,11 @@
+{
+  "words_shuffled": ["zeytin", "çay", "armut", "ışık", "ilaç", "cam", "şeker", "üzüm", "Ilık", "İnce", "öğle", "ufuk", "göz", "ğ", "hal", "kâr", "kar"],
+  "words_tr_order": ["armut", "cam", "çay", "göz", "ğ", "hal", "Ilık", "ışık", "ilaç", "İnce", "kar", "kâr", "öğle", "şeker", "ufuk", "üzüm", "zeytin"],
+  "lower": [["IRMAK", "ırmak"], ["İSTANBUL", "istanbul"], ["ÇİĞDEM", "çiğdem"], ["IŞIK", "ışık"], ["İNCE", "ince"]],
+  "upper": [["istanbul", "İSTANBUL"], ["ılık", "ILIK"], ["çiğdem", "ÇİĞDEM"], ["title", "TİTLE"]],
+  "capitalize": [["işte ılık su", "İşte Ilık Su"], ["istanbul", "İstanbul"]],
+  "match_strict": [["  Kâğıt  ", "kağıt"], ["HÂLÂ", "hala"], ["İstanbul’da", "istanbul'da"], ["şeker", "şeker"], ["ÇAY", "çay"]],
+  "match_strict_not_equal": [["çay", "cay"], ["ılık", "ilik"], ["IRMAK", "irmak"]],
+  "match_loose": [["Çay", "cay"], ["ILIK", "ilik"], ["Göz", "goz"]],
+  "slug": [["İstanbul'da Çay Saati", "istanbulda-cay-saati"], ["  Iğdır / Ağrı  ", "igdir-agri"], ["Kâr Payı 2026", "kar-payi-2026"]]
+}

@@ -1,0 +1,69 @@
+{
+  "skill_name": "turkish-locale-safety",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "My word game checks answers with `answer.trim().toLowerCase() === expected.toLowerCase()` in TypeScript. Players say 'IŞIK' is rejected when the answer is 'ışık'. Fix it.",
+      "expected_output": "Explains that toLowerCase maps I to i, replaces the check with one shared Turkish normalization (tr-TR lowercase, NFC, trim), and adds a regression test with IŞIK/ışık.",
+      "expectations": [
+        "Uses toLocaleLowerCase('tr-TR') or an equivalent Turkish mapping, not plain toLowerCase",
+        "Normalizes to NFC",
+        "Uses the same normalization function for the stored answer and the input",
+        "Does not fold ç to c or ı to i for answer checking, or asks before doing so",
+        "Adds or proposes a test containing IŞIK or another I/ı case"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our Spring Boot service parses `?sort=title` with `SortField.valueOf(param.toUpperCase())`. It works in CI but a colleague in Ankara gets IllegalArgumentException. Why?",
+      "expected_output": "Identifies the default-locale trap (tr-TR uppercases i to İ, giving TİTLE), fixes with Locale.ROOT because this is machine text, and suggests running tests with a Turkish default locale.",
+      "expectations": [
+        "Names the Turkish dotted İ as the cause",
+        "Fixes with toUpperCase(Locale.ROOT), not Locale tr",
+        "Classifies the value as machine text / identifier",
+        "Suggests a test or CI run with default locale tr-TR"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write a Postgres query that lists cities alphabetically and lets the user search by prefix, case-insensitive. Cities are Turkish: İzmir, Iğdır, Çorum, Şanlıurfa, Ankara.",
+      "expected_output": "Uses COLLATE \"tr-TR-x-icu\" for ORDER BY and a Turkish-lowered key (generated column or expression) for prefix search, and warns that ILIKE under a non-Turkish collation treats I as i.",
+      "expectations": [
+        "ORDER BY uses a Turkish ICU collation",
+        "Prefix search lowercases with a Turkish collation, not plain lower() or ILIKE alone",
+        "Does not use LIKE on a nondeterministic collation without noting the PostgreSQL 18 requirement",
+        "Iğdır sorts before İzmir and Çorum after Ankara in the stated or implied result"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a slug function to this Python blog so 'İstanbul'da Çay Saati' becomes a clean URL.",
+      "expected_output": "Turkish-lowercases (İ→i, I→ı) before ASCII folding, maps ç ğ ı ö ş ü and â î û, drops the apostrophe, and returns istanbulda-cay-saati.",
+      "expectations": [
+        "Does not rely on str.lower() alone for İ (which yields i + combining dot)",
+        "Result for the example is istanbulda-cay-saati",
+        "Handles ı as i in the slug",
+        "Normalizes to NFC or strips combining marks"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Sort this list of usernames for an admin table in our React app: ['zeynep', 'çağla', 'ilker', 'ışıl', 'Ömer'].",
+      "expected_output": "Uses Intl.Collator('tr') (or localeCompare with 'tr'), explains default sort puts Turkish letters after z, and gives çağla after the c-words, ışıl before ilker, Ömer after o.",
+      "expectations": [
+        "Uses Intl.Collator('tr') or localeCompare(..., 'tr')",
+        "Result order is çağla, ışıl, ilker, Ömer, zeynep",
+        "Does not use the default sort() or an 'en' collator"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Lowercase the HTTP header names before storing them in a map in our Node proxy.",
+      "expected_output": "Keeps plain toLowerCase(), because header names are machine text; does not switch to Turkish rules.",
+      "expectations": [
+        "Uses plain toLowerCase() (or an equivalent locale-neutral method)",
+        "Does not apply tr-TR rules to header names"
+      ]
+    }
+  ]
+}
