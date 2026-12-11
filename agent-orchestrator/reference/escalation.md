@@ -10,6 +10,24 @@ Use one `AskUserQuestion` per escalation, unless the user already approved that 
 
 Options, recommended first: `Use Codex` / `Use a Claude subagent` / `Stay on OpenCode (<model>)` / `Skip this task`.
 
+## Advisor question
+
+A decision needs an answer, not an agent run. Fill in `templates/advisor.md` (eight lines at most, no pasted logs or diffs), save it as `.orchestration/briefs/<label>-q<n>.md`, and send it to Codex or a Claude subagent on a model at least as strong as yours.
+
+Ask one when:
+
+- an architecture or approach decision is unclear and expensive to undo;
+- the same failure survived three attempts;
+- two reviews contradict each other;
+- a `Risk: high` task is about to be integrated and a specific doubt remains.
+
+Never ask to be reassured, or what the gate or a reviewer can answer. At most two per task and six per round; the second one on a task needs a new fact. The ask-first rule holds, but one approval may cover a round's advisor questions. Record the answer under `## Decisions` in `STATE.md`.
+
+```bash
+codex exec -C "<worktree>" -s read-only -o "$ORCH_DIR/logs/<label>-q<n>.last.md" \
+  "Read the file <question file> and answer it." > "$ORCH_DIR/logs/<label>-q<n>.codex.txt" 2>&1
+```
+
 ## Codex
 
 Two ways in; prefer the plugin when it is installed.

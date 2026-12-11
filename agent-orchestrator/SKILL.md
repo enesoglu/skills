@@ -75,7 +75,7 @@ If `reference/local.md` exists next to this file, read it before anything else: 
 3. **Codex**: hard reviews, root-cause investigations, research, a second design opinion.
 4. **Claude subagent**: security or auth review, the final review of a risky change, work the cheaper rungs failed twice.
 
-Rungs 3 and 4 spend the user's other subscriptions, which have limits you cannot read. Before each use, ask the user with `AskUserQuestion`: what the task is, why a lower rung is not enough, its rough size, and the cheaper alternative. Skip the question only when the user approved that use in this session. How to call each rung: [reference/escalation.md](reference/escalation.md).
+Rungs 3 and 4 spend the user's other subscriptions, which have limits you cannot read. Before each use, ask the user with `AskUserQuestion`: what the task is, why a lower rung is not enough, its rough size, and the cheaper alternative. Skip the question only when the user approved that use in this session. When you need a decision rather than work done, ask a short advisor question first (`templates/advisor.md`); it costs far less than handing over the task. When and how, and how to call each rung: [reference/escalation.md](reference/escalation.md).
 
 ## Hard limits
 
