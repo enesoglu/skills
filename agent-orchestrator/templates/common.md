@@ -10,12 +10,14 @@ You are one of several coding agents run by an orchestrator. Your git worktree i
 6. **Context economy.** Every token in your context is paid again on every step. Read files with offset and limit, filter output with `grep`, `head` and `tail`, and open `.gate.log` only at the lines you need. Do not re-read unchanged files.
 7. **Secrets.** Never read `.env` files or credentials. Use fakes, test doubles and synthetic fixtures; no real personal data enters the repository.
 8. **Progress file.** Keep `{{ORCH_DIR}}/progress/<your label>.md` current: what is done, what is next, the last gate result. It is how the orchestrator follows you and how a resumed run continues.
-9. **Questions.** When something is ambiguous, write it under `## Questions` in your progress file, finish the work the answer cannot affect, then end with `STATUS: BLOCKED`. Ask rather than guess on schema, security and scope.
-10. **Final message.** End every run with these lines exactly:
+9. **Neighbours.** Before you report done, ask four things about your change: who else uses it, does the same bug or pattern exist elsewhere, does its counterpart (read/write, open/close, encode/decode) still match, and can it fail silently in a way that looks like success? Fix what lies in your owned paths and goal; list the rest under `## Leftovers` in your progress file as `file:line`, problem, effect.
+10. **Questions.** When something is ambiguous, write it under `## Questions` in your progress file, finish the work the answer cannot affect, then end with `STATUS: BLOCKED`. Ask rather than guess on schema, security and scope.
+11. **Final message.** End every run with these lines exactly:
 
     ```
     STATUS: DONE | BLOCKED | FAILED
     BRANCH: <branch> @ <short sha>
     CHECK: green | red | not run   (green only if gate.sh printed GATE: green on this sha)
+    LEFTOVERS: none | <count> (details in the progress file)
     SUMMARY: <2-5 lines>
     ```

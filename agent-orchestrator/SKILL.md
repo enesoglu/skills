@@ -57,7 +57,8 @@ If `reference/local.md` exists next to this file, read it before anything else: 
 2. Treat a `CHECK:` line as a claim. A task is green only when the gate run by the reviewer or by you is green on the exact head you integrate.
 3. Read the whole diff yourself before integrating. Look for scope creep (changes nobody asked for), tests that would still pass without the change, generated files that were edited by hand, secrets, and commit hygiene.
 4. Integrate the way the repo's own rules say (its `AGENTS.md` / `CLAUDE.md`): branches, PRs, merge style, commit trailers. When an agent's commit needs a fix, fix it in that commit and keep history clean.
-5. Remove merged worktrees and branches you created, and record the outcome in `STATE.md`.
+5. Copy the agent's `## Leftovers` and `## Ideas` from its progress file into `STATE.md`. Turn each leftover into a task or drop it with a reason.
+6. Remove merged worktrees and branches you created, and record the outcome in `STATE.md`.
 
 ## Escalation ladder
 

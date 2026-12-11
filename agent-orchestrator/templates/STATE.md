@@ -20,6 +20,13 @@ Updated: <UTC time> - <one line: what is happening now>
 
 ## Decisions
 
+## Leftovers
+
+Problems agents found but did not fix. Each one becomes a task or is dropped with a reason.
+
+| From | Where | Problem | Decision |
+| --- | --- | --- | --- |
+
 ## Open questions for the user
 
 ## Next steps
