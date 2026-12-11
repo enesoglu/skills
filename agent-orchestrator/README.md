@@ -53,7 +53,7 @@ The skill then:
 | `bin/preflight.sh [--probe <model>...]` | Pre-round report; `--probe` sends a one-word prompt to each model. |
 | `bin/launch.sh <label> <worktree> <model> <brief>` | Run one agent on a brief with watchdogs; log in `.orchestration/logs/<label>.log`. |
 | `bin/status.sh [label...]` | State, idle time, final `STATUS` and hang flags per agent. |
-| `bin/gate.sh` | Run the project's gate command with a concurrency limit and a compact summary. |
+| `bin/gate.sh [--force]` | Run the project's gate command with a concurrency limit and a compact summary. Skips content that already passed unless `--force`. |
 | `bin/usage.sh` | OpenCode Go allowance: rolling 5 h, weekly, monthly, with reset times. |
 | `bin/reap.sh` | Kill orphaned headless browsers, disk-wide `find` runs and leftover dev servers. |
 

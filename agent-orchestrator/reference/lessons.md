@@ -25,6 +25,7 @@ Each entry: what happened, why, and the guard that now prevents it. Read the mat
 ## Quality
 
 - **False DONE.** A free model reported `CHECK: green` from a partial build; the work was a skeleton with failing tests. Guard: only a gate run by the reviewer or orchestrator counts.
+- **Green on a commit that was never tested.** `gate.sh` printed `green @ <sha>` while the worktree held uncommitted changes. Guard: a passing run on a dirty worktree reports `NOT green` and exits 3.
 - **Unrequested changes.** A cheap model also changed a user-facing limit it was not asked to touch. Guard: owned paths in the brief, `common.md` sends ideas to the progress file, the orchestrator reads every diff.
 - **Tests that did not test.** Guard: the reviewer checks that new tests fail without the change (revert the production part, run the tests).
 - **CI caught what the local gate missed** (an end-to-end suite outside `task check`, per-commit checks). Guard: make `GATE_CMD` match what CI runs.
