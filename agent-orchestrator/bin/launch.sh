@@ -40,6 +40,9 @@ trap 'rm -f "$ORCH_LAUNCH_COPY" "$pidfile" "$snap".before "$snap".after' EXIT
 # Detection, not prevention: shell commands can write anywhere the user can. Record what this
 # agent must leave alone and report any change when the run ends.
 outside_snapshot "$own" "$brief" > "$snap.before"
+# Reviews end without commits; any other run that makes none is marked for status.sh.
+head0=$(git rev-parse HEAD 2>/dev/null)
+grep -q -E '^# (Review brief|Second review)' "$brief" && head0=
 
 export OPENCODE_CONFIG="$ORCH_DIR/opencode-agent.jsonc"
 for p in ${UNSET_ENV_PREFIXES:-}; do
@@ -53,6 +56,9 @@ stamp() { date -u +%FT%TZ; }
 finish() { # exit-code [note]
   outside_snapshot "$own" "$brief" > "$snap.after"
   outside_changes "$snap.before" "$snap.after" | head -20 | sed 's/^/=== outside change: /' >> "$log"
+  if [ -n "$head0" ] && [ "$(git rev-parse HEAD 2>/dev/null)" = "$head0" ]; then
+    echo "=== no commit: HEAD is still $head0" >> "$log"
+  fi
   echo "=== exit $1 $(stamp)${2:+ $2}" >> "$log"
   exit "$1"
 }
