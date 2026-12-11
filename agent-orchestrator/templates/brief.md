@@ -2,6 +2,7 @@
 
 Branch: `<branch>` in worktree `<worktree path>`, based on `<base sha>`.
 Progress file: `<ORCH_DIR>/progress/<label>.md`.
+Risk: <low | normal | high>
 
 ## Goal
 

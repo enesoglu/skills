@@ -30,7 +30,8 @@ If `reference/local.md` exists next to this file, read it before anything else: 
 
 - Split the request into tasks small enough for one agent session: a few owned paths, a clear acceptance list, one branch. Tasks that touch the same files run one after another, never in parallel.
 - Pick the lowest rung of the ladder that can do each task well. Design, schema, security and final review sit high; narrow, verifiable changes sit low.
-- Write one brief per task from `templates/brief.md`, into `.orchestration/briefs/<label>.md`. A brief names the owned paths, a short source map (the files worth reading, so the agent does not explore the whole repo), acceptance cases, the gate, and stop conditions.
+- Write one brief per task from `templates/brief.md`, into `.orchestration/briefs/<label>.md`. A brief names the owned paths, a short source map (the files worth reading, so the agent does not explore the whole repo), acceptance cases, the gate, the risk, and stop conditions.
+- Set the risk in the brief; it decides the review. **high**: money, auth or permissions, secrets, schema, data loss. **low**: a small change whose failure is visible and easily undone (text, styling, docs, an internal tool). **normal**: everything else. When unsure, take the higher one.
 - Create each worktree yourself, from a freshly fetched base: `git fetch && git worktree add "$WORKTREES/<label>" -b <branch> origin/main`. Agents are not allowed to create, switch or remove worktrees.
 
 ## Launch
@@ -53,8 +54,13 @@ If `reference/local.md` exists next to this file, read it before anything else: 
 
 ## Review and integrate
 
-1. Every implementation gets a reviewer that is not its implementer: another model, a stronger rung, or you. Use `templates/review.md`.
-2. Treat a `CHECK:` line as a claim. A task is green only when the gate run by the reviewer or by you is green on the exact head you integrate.
+1. Every implementation gets a reviewer that is not its implementer. The brief's risk picks it:
+   - **low**: you, reading the diff.
+   - **normal**: another model, with `templates/review.md`.
+   - **high**: a stronger rung, with `templates/review.md`. The reviewer proves the tests fail without the change and runs the gate with `--force`.
+
+   After `REQUEST_CHANGES`, the second round checks only the open items and what changed since (`templates/review-round2.md`, same reviewer label). Still open after two rounds: ask the user.
+2. Treat a `CHECK:` line as a claim. A task is green only when the gate run by the reviewer or by you is green on the exact head you integrate. `gate.sh` does not rerun content that already passed, so run your last one before integrating with `--force`.
 3. Read the whole diff yourself before integrating. Look for scope creep (changes nobody asked for), tests that would still pass without the change, generated files that were edited by hand, secrets, and commit hygiene.
 4. Integrate the way the repo's own rules say (its `AGENTS.md` / `CLAUDE.md`): branches, PRs, merge style, commit trailers. When an agent's commit needs a fix, fix it in that commit and keep history clean.
 5. Copy the agent's `## Leftovers` and `## Ideas` from its progress file into `STATE.md`. Turn each leftover into a task or drop it with a reason.
