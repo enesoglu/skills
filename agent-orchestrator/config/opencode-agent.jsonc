@@ -65,6 +65,11 @@
     { "action": "shell", "resource": "git config*", "effect": "deny" },
     { "action": "shell", "resource": "git reset --hard origin*", "effect": "deny" },
     { "action": "shell", "resource": "git merge*", "effect": "deny" },
+    // the stash is shared by all worktrees; clean deletes files git cannot restore
+    { "action": "shell", "resource": "git stash*", "effect": "deny" },
+    { "action": "shell", "resource": "git -C * stash*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean*", "effect": "deny" },
+    { "action": "shell", "resource": "git -C * clean*", "effect": "deny" },
     { "action": "shell", "resource": "docker*", "effect": "deny" },
     // Re-allow the one shared-service command agents may need, e.g.:
     // { "action": "shell", "resource": "make db-up*", "effect": "allow" },
