@@ -13,11 +13,26 @@ The GitHub CLI can use `gh issue view` for details, `gh api --paginate` with `re
 
 ## Publish a reviewed draft
 
-Use the approved fork for an outside contribution. If no writable fork is available and creating one is outside the user's authorization, keep the reviewed commit local and report what is needed. Confirm the branch to push, the upstream base and head identity, and whether a PR for that head already exists. Avoid implicit pushes or fork creation by using an explicitly pushed head. This example uses placeholders and an already prepared PR body file.
+Use the approved fork for an outside contribution. If no writable fork is available and creating one is outside the user's authorization, keep the reviewed commit local and report what is needed. Confirm the branch to push, the upstream base and head identity, and whether a PR for that head already exists. Avoid implicit pushes or fork creation by using an explicitly pushed head. The following example uses a personal fork and an already prepared PR body file.
 
 ```sh
-gh pr create --repo owner/project --base main --head fork-owner:fix/issue-123 --draft --title 'Fix the reported behavior' --body-file pr-body.md
+gh pr create --repo owner/project --base main --head fork-owner:fix/issue-123 --draft --no-maintainer-edit --title 'Fix the reported behavior' --body-file pr-body.md
 ```
+
+For an organization-owned fork, use the [GitHub REST API](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request). Send `POST /repos/owner/project/pulls` with the pushed fork branch and the prepared PR body.
+
+```json
+{
+  "title": "Fix the reported behavior",
+  "body": "Prepared PR description",
+  "head": "fork-org:fix/issue-123",
+  "base": "main",
+  "draft": true,
+  "maintainer_can_modify": false
+}
+```
+
+If both repositories belong to the same organization, include `head_repo` with the fork's repository name.
 
 Use the repo's own linking convention. A closing keyword such as `Fixes #123` applies when GitHub recognizes the link against the default branch and the PR resolves the issue. Use a plain reference if the project wants to keep the issue open until release or the change is partial.
 
