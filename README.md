@@ -1,6 +1,6 @@
 # skills
 
-Reusable skills for Claude and other coding agents, distilled from real projects.
+Reusable skills for coding agents, distilled from real projects.
 
 Each skill is a folder with a `SKILL.md`: plain Markdown instructions with a short YAML header (`name`, `description`) that tells the agent when to use it.
 
@@ -9,6 +9,7 @@ Each skill is a folder with a `SKILL.md`: plain Markdown instructions with a sho
 | Skill | What it does |
 |---|---|
 | [`resumable-agent-handoff`](resumable-agent-handoff/SKILL.md) | Writes a handoff prompt that lets a coding agent (e.g. Claude Code) build a multi-step project in logical commits, track progress in `PROGRESS.md`, and resume cleanly after a usage limit, crash or context reset. |
+| [`oss-contribute`](oss-contribute/SKILL.md) | Shortlists GitHub issues for outside contributors, checks for competing work, and coordinates selected fixes in separate worktrees with independent review and optional draft PRs. |
 | [`agent-orchestrator`](agent-orchestrator/README.md) | Turns a Claude Code session into the orchestrator of OpenCode coding agents, with Codex and Claude subagents for important work. Ships scripts for launching, watchdogs, a serialised verification gate, cleanup and usage checks. |
 | [`turkish-locale-safety`](turkish-locale-safety/README.md) | Finds and fixes Turkish text bugs (`İ/ı` case conversion, alphabetical order, answer and search matching, slugs, regex, PostgreSQL collation) with shared helpers for JS and Python and runnable checks for Node, Python, Java and PostgreSQL. |
 
@@ -34,7 +35,7 @@ Zip the skill folder (the folder itself, with `SKILL.md` inside) and upload it t
 
 `SKILL.md` is plain Markdown. Paste it into your agent's system prompt or rules file (`AGENTS.md`, `.cursorrules`, etc.).
 
-Skills with scripts or helpers (`agent-orchestrator`, `turkish-locale-safety`) need the whole folder, not only `SKILL.md`; see the skill's own README for its requirements.
+Give the agent access to the whole skill folder when it contains linked references, scripts or helpers. For an [Agent Skills](https://agentskills.io/) client, install the folder in the client's personal or project skill directory.
 
 ## Usage examples
 
@@ -46,6 +47,14 @@ The skill collects the missing details (stack, git rules, OS, done criteria), th
 
 1. a self-contained prompt with a phased plan, a `PROGRESS.md` protocol, resume procedure and git rules
 2. a one-line resume prompt for later sessions
+
+### oss-contribute
+
+> Use `oss-contribute` to shortlist up to five open issues in `owner/project`. Check for competing work and wait for my selection.
+
+> Work on issues #12, #34 and #56 in parallel. Open draft PRs if they pass independent review.
+
+The skill uses the host's subagents when available. It can inspect issues with a GitHub connector, the `gh` CLI or the API. Git and suitable permissions are needed to implement changes and publish drafts.
 
 ### agent-orchestrator
 
